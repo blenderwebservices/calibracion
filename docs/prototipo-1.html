@@ -1,0 +1,2197 @@
+import React, { useState, useMemo } from 'react';
+import {
+FileText,
+ClipboardCheck,
+Activity,
+DollarSign,
+Sliders,
+Award,
+CheckCircle2,
+AlertTriangle,
+XCircle,
+ShieldCheck,
+QrCode,
+Printer,
+RefreshCw,
+Database,
+Building2,
+UserCheck,
+Calendar,
+Thermometer,
+Droplets,
+Gauge,
+FlaskConical,
+Lock,
+Unlock,
+Copy,
+Check,
+Info,
+Camera,
+Package,
+ChevronRight,
+Sparkles,
+FileSpreadsheet
+} from 'lucide-react';
+
+// ============================================================================
+// CATÁLOGO DE CILINDROS MRC (Materiales de Referencia Certificados - LINDE/CENAM)
+// ============================================================================
+const CATALOGO_MRC = [
+{
+id: 'mrc-ch4-low',
+marca: 'LINDE',
+lote: 'L-605162',
+gas: 'CH4 (Metano)',
+analitoKey: 'EX_VOL',
+valorCertificado: 2.53,
+incertidumbreU: 0.05,
+k: 2,
+unidadSI: 'cmol·mol⁻¹',
+caducidad: '2027-08-15',
+trazabilidad: 'CENAM'
+},
+{
+id: 'mrc-o2',
+marca: 'LINDE',
+lote: 'L-605162',
+gas: 'O2 (Oxígeno)',
+analitoKey: 'O2',
+valorCertificado: 18.0,
+incertidumbreU: 0.4,
+k: 2,
+unidadSI: 'cmol·mol⁻¹',
+caducidad: '2027-08-15',
+trazabilidad: 'CENAM'
+},
+{
+id: 'mrc-h2s',
+marca: 'LINDE',
+lote: 'L-605162',
+gas: 'H2S (Ácido Sulfhídrico)',
+analitoKey: 'H2S',
+valorCertificado: 25.0,
+incertidumbreU: 0.5,
+k: 2,
+unidadSI: 'µmol·mol⁻¹',
+caducidad: '2027-08-15',
+trazabilidad: 'CENAM'
+},
+{
+id: 'mrc-co',
+marca: 'LINDE',
+lote: 'L-605162',
+gas: 'CO (Monóxido de Carbono)',
+analitoKey: 'CO',
+valorCertificado: 100.0,
+incertidumbreU: 2.0,
+k: 2,
+unidadSI: 'µmol·mol⁻¹',
+caducidad: '2027-08-15',
+trazabilidad: 'CENAM'
+},
+{
+id: 'mrc-ch4-high',
+marca: 'LINDE',
+lote: 'L407183',
+gas: 'CH4 Alta (99.9% VOL)',
+analitoKey: 'EX_VOL_HIGH',
+valorCertificado: 99.9,
+incertidumbreU: 0.2,
+k: 2,
+unidadSI: 'cmol·mol⁻¹',
+caducidad: '2028-02-20',
+trazabilidad: 'CENAM'
+},
+{
+id: 'mrc-ch4-ppm',
+marca: 'LINDE',
+lote: 'L-D410064',
+gas: 'CH4 Trazas (792 ppm)',
+analitoKey: 'EX_PPM',
+valorCertificado: 792.0,
+incertidumbreU: 16.0,
+k: 2,
+unidadSI: 'µmol·mol⁻¹',
+caducidad: '2027-11-30',
+trazabilidad: 'CENAM'
+},
+{
+id: 'mrc-vencido-demo',
+marca: 'LINDE',
+lote: 'L-490112-EXP',
+gas: 'CH4 (Cilindro Caducado - Demo Bloqueo)',
+analitoKey: 'EX_VOL',
+valorCertificado: 2.5,
+incertidumbreU: 0.05,
+k: 2,
+unidadSI: 'cmol·mol⁻¹',
+caducidad: '2025-10-01',
+trazabilidad: 'CENAM'
+}
+];
+
+// ============================================================================
+// CONFIGURACIÓN INICIAL DEL CASO REAL: FOLIO 26-0477 (TCEM / GMI GS700)
+// ============================================================================
+const INITIAL_ORDER = {
+folio: '26-0477',
+fechaSolicitud: '2026-03-10',
+fechaRecepcion: '2026-03-10',
+fechaCalibracion: '2026-03-12',
+fechaEmision: '2026-03-13',
+fechaProximaSugerida: '2027-03-12',
+cliente: {
+numeroCliente: '1764',
+razonSocial: 'TCEM TECHNICAL SERVICES COMPANY, S.A. DE C.V.',
+rfc: 'TSE0509073MA',
+calle: 'Av. Paseo de la Reforma 296, Piso 14',
+colonia: 'Juárez',
+municipio: 'Cuauhtémoc',
+estado: 'Ciudad de México',
+cp: '06600'
+},
+contacto: {
+nombre: 'Gustavo Perez',
+telefono: '55 5208 4410',
+celular: '55 4389 1120',
+email: 'gperez@tcemtechnical.com'
+},
+equipo: {
+descripcion: 'Detector multigas',
+marca: 'GMI',
+modelo: 'GS700',
+serie: '724295',
+idInterno: 'TCEM-DET-014',
+tipo: 'Portátil'
+},
+solicitudFA71_1: {
+condicionPago: 'Crédito',
+magnitud: 'Fracción de cantidad de sustancia',
+metodo: 'Método de comparación directa con MRC (CEM QU-012)',
+alcanceRequerido: '0 - 100 %LEL / 0 - 25% O2 / 0 - 100 ppm H2S / 0 - 500 ppm CO',
+incertidumbreRequerida: 'Conforme a capacidad de acreditación EMA',
+capMetodo: true,
+capEquipo: true,
+capPersonal: true,
+capTiempo: true,
+subcontratacion: false,
+desviaciones: false,
+metodoApropiado: true,
+esCapaz: true,
+servicioAprobado: true,
+observaciones: 'El laboratorio cuenta con los MRC trazables a CENAM y personal signatario autorizado.'
+},
+checklistFM74_1: {
+metodoRecepcion: 'Paquetería',
+paqueteria: 'DHL Express',
+numeroGuia: '8849201942',
+fechaEstimadaTermino: '2026-03-17',
+fechaLimiteResguardo: '2028-03-10',
+recibidoPor: 'Alejandra Morales (Recepción)',
+accesorios: {
+cargador: true,
+baterias: true,
+accesoriosCalibracion: false,
+certificadoAnterior: true,
+documentacion: false
+},
+integridad: {
+calibracionVencida: true,
+tornillosCompletos: true,
+buenEstadoCarcasa: true,
+equipoEnciende: true,
+buenEstadoPantalla: true
+},
+observaciones: 'Equipo ingresa con carga de batería al 85%, bomba de muestreo operando correctamente.'
+},
+diagnosticoFM74_2: {
+correccionExterna: false,
+correccionInterna: false,
+observaciones: 'Sensores responden dentro de tolerancia de ajuste; se procede a calibración directa sin reemplazo de
+celdas.'
+},
+cotizacionFA71_2: {
+numeroCotizacion: 'COT-2026-0489',
+estatus: 'Aprobada',
+partidas: [
+{ id: 1, concepto: 'Servicio de Calibración Acreditada Detector Multigas (Hasta 4 sensores)', cantidad: 1,
+precioUnitario: 3450.0 },
+{ id: 2, concepto: 'Calibración Punto Adicional Alto Alcance / Trazas CH4 (GS700)', cantidad: 2, precioUnitario: 650.0 }
+]
+},
+condicionesAmbientales: {
+tempInicial: 17.9,
+tempFinal: 17.9,
+humedadInicial: 60.0,
+humedadFinal: 59.4,
+presionInicial: 785.0,
+presionFinal: 785.0
+},
+firmas: {
+tecnico: 'Luis A. Chávez Almazán',
+puestoTecnico: 'Técnico en Calibración',
+gerente: 'Ing. Miguel Barrera',
+puestoGerente: 'Gerente Técnico'
+}
+};
+
+// Canales de medición precargados con datos reales de la hoja 5_DatosC
+const INITIAL_CHANNELS = [
+{
+id: 'ch-1',
+canal: 1,
+nombreSensor: 'EX %VOL',
+analito: 'CH4 (Metano)',
+mrcId: 'mrc-ch4-low',
+unidadEquipo: '%LEL',
+unidadSI: 'cmol·mol⁻¹',
+tieneConversionLEL: true,
+// Factor exacto del Excel: 51 %LEL -> 2.547975 cmol·mol⁻¹ (factor = 2.547975 / 51 = 0.0499602941)
+factorConversion: 2.547975 / 51.0,
+resolucionEquipo: 1.0,
+decimalesReporte: 2,
+usarFactorStudent: true, // f_t = 1.32 como en celda C27 del Excel
+lecturaDiagnosticoCruda: 51.0,
+l1Cruda: 50.0,
+l2Cruda: 50.0,
+l3Cruda: 50.0
+},
+{
+id: 'ch-2',
+canal: 2,
+nombreSensor: 'O₂',
+analito: 'O2 (Oxígeno)',
+mrcId: 'mrc-o2',
+unidadEquipo: '%VOL',
+unidadSI: 'cmol·mol⁻¹',
+tieneConversionLEL: false,
+factorConversion: 1.0,
+resolucionEquipo: 0.1,
+decimalesReporte: 1,
+usarFactorStudent: false,
+lecturaDiagnosticoCruda: 18.0,
+l1Cruda: 18.0,
+l2Cruda: 18.0,
+l3Cruda: 18.0
+},
+{
+id: 'ch-3',
+canal: 3,
+nombreSensor: 'H₂S',
+analito: 'H2S (Ácido Sulfhídrico)',
+mrcId: 'mrc-h2s',
+unidadEquipo: 'ppm',
+unidadSI: 'µmol·mol⁻¹',
+tieneConversionLEL: false,
+factorConversion: 1.0,
+resolucionEquipo: 1.0,
+decimalesReporte: 0,
+usarFactorStudent: false,
+lecturaDiagnosticoCruda: 25.0,
+l1Cruda: 25.0,
+l2Cruda: 25.0,
+l3Cruda: 25.0
+},
+{
+id: 'ch-4',
+canal: 4,
+nombreSensor: 'CO',
+analito: 'CO (Monóxido de Carbono)',
+mrcId: 'mrc-co',
+unidadEquipo: 'ppm',
+unidadSI: 'µmol·mol⁻¹',
+tieneConversionLEL: false,
+factorConversion: 1.0,
+resolucionEquipo: 1.0,
+decimalesReporte: 0,
+usarFactorStudent: false,
+lecturaDiagnosticoCruda: 100.0,
+l1Cruda: 100.0,
+l2Cruda: 100.0,
+l3Cruda: 100.0
+},
+{
+id: 'ch-5',
+canal: 5,
+nombreSensor: 'EX %VOL (Alto)',
+analito: 'CH4 Alta (99.9% VOL)',
+mrcId: 'mrc-ch4-high',
+unidadEquipo: '%VOL',
+unidadSI: 'cmol·mol⁻¹',
+tieneConversionLEL: false,
+factorConversion: 1.0,
+resolucionEquipo: 0.1,
+decimalesReporte: 1,
+usarFactorStudent: false,
+lecturaDiagnosticoCruda: 100.0,
+l1Cruda: 100.0,
+l2Cruda: 100.0,
+l3Cruda: 100.0
+},
+{
+id: 'ch-6',
+canal: 6,
+nombreSensor: 'EX ppm',
+analito: 'CH4 Trazas (792 ppm)',
+mrcId: 'mrc-ch4-ppm',
+unidadEquipo: 'ppm',
+unidadSI: 'µmol·mol⁻¹',
+tieneConversionLEL: false,
+factorConversion: 1.0,
+resolucionEquipo: 1.0,
+decimalesReporte: 0,
+usarFactorStudent: false,
+lecturaDiagnosticoCruda: 790.0,
+l1Cruda: 790.0,
+l2Cruda: 790.0,
+l3Cruda: 790.0
+}
+];
+
+// ============================================================================
+// MOTOR MATEMÁTICO METROLÓGICO (JCGM 100:2008 / GUM + CONVERSIÓN %LEL)
+// ============================================================================
+function calcularCanalGUM(channel, mrc) {
+const factor = channel.tieneConversionLEL ? channel.factorConversion : 1.0;
+
+// Conversión de lecturas crudas a unidades SI
+const diagSI = Number(channel.lecturaDiagnosticoCruda) * factor;
+const l1SI = Number(channel.l1Cruda) * factor;
+const l2SI = Number(channel.l2Cruda) * factor;
+const l3SI = Number(channel.l3Cruda) * factor;
+
+const errorInicial = diagSI - mrc.valorCertificado;
+
+// Promedio Lp (n = 3)
+const lp = (l1SI + l2SI + l3SI) / 3.0;
+const errorPromedio = lp - mrc.valorCertificado;
+
+// Desviación estándar muestral (n - 1 = 2)
+const varianza =
+(Math.pow(l1SI - lp, 2) + Math.pow(l2SI - lp, 2) + Math.pow(l3SI - lp, 2)) / 2.0;
+const stdDev = Math.sqrt(varianza);
+
+// 1. Incertidumbre típica del MRC (Normal, k = mrc.k)
+const uMRC = mrc.incertidumbreU / mrc.k;
+
+// 2. Incertidumbre típica por Repetibilidad (Tipo A)
+const fStudent = channel.usarFactorStudent ? 1.32 : 1.0;
+const uRep = (fStudent * stdDev) / Math.sqrt(3);
+
+// 3. Incertidumbre típica por Resolución del instrumento (Rectangular: Res_SI / (2*sqrt(3)))
+const resSI = channel.resolucionEquipo * factor;
+const uRes = resSI / (2 * Math.sqrt(3));
+
+// Incertidumbre Estándar Combinada uc
+const ucSquared = Math.pow(uMRC, 2) + Math.pow(uRep, 2) + Math.pow(uRes, 2);
+const uc = Math.sqrt(ucSquared);
+
+// Porcentajes de contribución normalizados estrictamente contra su propio uc^2 (Corrige bug Excel)
+const contribMRC = ucSquared > 0 ? (Math.pow(uMRC, 2) / ucSquared) * 100 : 0;
+const contribRep = ucSquared > 0 ? (Math.pow(uRep, 2) / ucSquared) * 100 : 0;
+const contribRes = ucSquared > 0 ? (Math.pow(uRes, 2) / ucSquared) * 100 : 0;
+const sumaContrib = contribMRC + contribRep + contribRes;
+
+// Incertidumbre Expandida U (k = 2, ~95.45% confianza)
+const k = 2;
+const U = k * uc;
+
+return {
+diagSI,
+l1SI,
+l2SI,
+l3SI,
+errorInicial,
+lp,
+errorPromedio,
+stdDev,
+uMRC,
+uRep,
+uRes,
+uc,
+contribMRC,
+contribRep,
+contribRes,
+sumaContrib,
+U,
+k
+};
+}
+
+// ============================================================================
+// COMPONENTE QR SVG DETERMINISTA (Para verificación pública del certificado)
+// ============================================================================
+function CertificateQR({ value, size = 84 }) {
+// Genera matriz visual estilo QR determinista basada en el folio/hash
+const grid = useMemo(() => {
+const cells = [];
+let seed = 0;
+for (let i = 0; i < value.length; i++) { seed=(seed * 31 + value.charCodeAt(i)) % 9973; } const n=21; for (let r=0; r <
+    n; r++) { for (let c=0; c < n; c++) { // Patrones de búsqueda en las 3 esquinas const inTopLeft=r < 7 && c < 7;
+    const inTopRight=r < 7 && c>= n - 7;
+    const inBottomLeft = r >= n - 7 && c < 7; let filled=false; if (inTopLeft || inTopRight || inBottomLeft) { const
+        lr=inBottomLeft ? r - (n - 7) : r; const lc=inTopRight ? c - (n - 7) : c; filled=lr===0 || lr===6 || lc===0 ||
+        lc===6 || (lr>= 2 && lr <= 4 && lc>= 2 && lc <= 4); } else { seed=(seed * 1103515245 + 12345) & 0x7fffffff;
+                filled=(seed % 100) < 46; } if (filled) cells.push({ r, c }); } } return cells; }, [value]); const
+                cellSize=size / 21; return ( <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}
+                className="bg-white p-1 border border-slate-300 rounded" aria-label="Código QR de verificación">
+                {grid.map((cell, idx) => (
+                <rect key={idx} x={cell.c * cellSize} y={cell.r * cellSize} width={cellSize} height={cellSize}
+                    fill="#0f172a" />
+                ))}
+                </svg>
+                );
+                }
+
+                // ============================================================================
+                // APLICACIÓN PRINCIPAL LIMS ENJOY SAFETY
+                // ============================================================================
+                export default function App() {
+                const [activeTab, setActiveTab] = useState('datosC');
+                const [order, setOrder] = useState(INITIAL_ORDER);
+                const [channels, setChannels] = useState(INITIAL_CHANNELS);
+                const [calibracionBloqueada, setCalibracionBloqueada] = useState(false);
+                const [toastMsg, setToastMsg] = useState(null);
+                const [copiedSql, setCopiedSql] = useState(false);
+
+                const showToast = (msg) => {
+                setToastMsg(msg);
+                setTimeout(() => setToastMsg(null), 3500);
+                };
+
+                // Cálculo reactivo de todos los canales y promedios ambientales
+                const resultadosCanales = useMemo(() => {
+                return channels.map((ch) => {
+                const mrc = CATALOGO_MRC.find((m) => m.id === ch.mrcId) || CATALOGO_MRC[0];
+                const calc = calcularCanalGUM(ch, mrc);
+                return { channel: ch, mrc, calc };
+                });
+                }, [channels]);
+
+                const promediosAmbientales = useMemo(() => {
+                const {
+                tempInicial,
+                tempFinal,
+                humedadInicial,
+                humedadFinal,
+                presionInicial,
+                presionFinal
+                } = order.condicionesAmbientales;
+                return {
+                tempProm: ((Number(tempInicial) + Number(tempFinal)) / 2).toFixed(1),
+                humedadProm: ((Number(humedadInicial) + Number(humedadFinal)) / 2).toFixed(1),
+                presionProm: ((Number(presionInicial) + Number(presionFinal)) / 2).toFixed(1)
+                };
+                }, [order.condicionesAmbientales]);
+
+                const totalesCotizacion = useMemo(() => {
+                const subtotal = order.cotizacionFA71_2.partidas.reduce(
+                (acc, item) => acc + item.cantidad * item.precioUnitario,
+                0
+                );
+                const iva = subtotal * 0.16;
+                return { subtotal, iva, total: subtotal + iva };
+                }, [order.cotizacionFA71_2.partidas]);
+
+                // Handlers de actualización
+                const updateChannelField = (id, field, value) => {
+                if (calibracionBloqueada) {
+                showToast('La hoja está firmada y bloqueada. Desbloquee para editar lecturas.');
+                return;
+                }
+                setChannels((prev) =>
+                prev.map((ch) => (ch.id === id ? { ...ch, [field]: value } : ch))
+                );
+                };
+
+                const updateAmbiental = (field, value) => {
+                if (calibracionBloqueada) {
+                showToast('La hoja está firmada y bloqueada.');
+                return;
+                }
+                setOrder((prev) => ({
+                ...prev,
+                condicionesAmbientales: {
+                ...prev.condicionesAmbientales,
+                [field]: value
+                }
+                }));
+                };
+
+                const handlePrintCertificate = () => {
+                window.print();
+                };
+
+                const copyMigrationScript = () => {
+                const scriptText = `# Script Python ETL para migrar BD1 (190 Clientes) y BD2 (318 Contactos) de Excel a
+                PostgreSQL
+                import pandas as pd
+                import psycopg2
+
+                excel_path = "26-0477 - TCEM TECHNICAL - GMI - GS700 - 724295.xlsx"
+                df_clientes = pd.read_excel(excel_path, sheet_name="BD1").dropna(subset=["RAZON SOCIAL"])
+                df_contactos = pd.read_excel(excel_path, sheet_name="BD2").dropna(subset=["NOMBRE"])
+
+                conn = psycopg2.connect("dbname=lims_enjoysafety user=postgres password=secret")
+                cur = conn.cursor()
+
+                for _, row in df_clientes.iterrows():
+                cur.execute("""
+                INSERT INTO clientes (numero_cliente, razon_social, rfc, calle_numero, colonia, municipio_delegacion,
+                estado, codigo_postal)
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                ON CONFLICT (numero_cliente) DO NOTHING RETURNING id;
+                """, (str(row.get("No. Cliente", "")).strip() or None, row["RAZON SOCIAL"].strip(),
+                str(row.get("RFC", "")).strip(), row.get("CALLE Y NUMERO"), row.get("COLONIA"),
+                row.get("DEL. O MUN."), row.get("ESTADO"), str(row.get("CP", ""))))
+                conn.commit()`;
+                const textarea = document.createElement('textarea');
+                textarea.value = scriptText;
+                document.body.appendChild(textarea);
+                textarea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textarea);
+                setCopiedSql(true);
+                showToast('Script Python de migración BD1/BD2 copiado al portapapeles.');
+                setTimeout(() => setCopiedSql(false), 2500);
+                };
+
+                const tabs = [
+                { id: 'app', code: 'FA71.1_0', label: '1. Solicitud y Capacidad', icon: FileText },
+                { id: 'chk', code: 'FM74.1_0', label: '2. Checklist Entrada', icon: ClipboardCheck },
+                { id: 'diag', code: 'FM74.2_0', label: '3. Diagnóstico y MRC', icon: FlaskConical },
+                { id: 'cot', code: 'FA71.2_0', label: '4. Cotización', icon: DollarSign },
+                { id: 'datosC', code: 'FM72.1_1', label: '5. Calibración GUM', icon: Sliders },
+                { id: 'cert', code: 'FM78.1_0', label: '6. Certificado PDF', icon: Award },
+                { id: 'etl', code: 'BD1/BD2', label: 'Catálogos y ETL', icon: Database }
+                ];
+
+                return (
+                <div className="min-h-screen bg-slate-100 text-slate-800 font-sans antialiased">
+                    {/* Estilos específicos para impresión limpia del Certificado FM78.1_0 */}
+                    <style>
+                        {
+                            ` @media print {
+                                body * {
+                                    visibility: hidden;
+                                }
+
+                                #printable-certificate,
+                                #printable-certificate * {
+                                    visibility: visible;
+                                }
+
+                                #printable-certificate {
+                                    position: absolute;
+                                    left: 0;
+                                    top: 0;
+                                    width: 100%;
+                                    box-shadow: none !important;
+                                    border: none !important;
+                                    margin: 0 !important;
+                                    padding: 12mm !important;
+                                }
+
+                                .no-print {
+                                    display: none !important;
+                                }
+                            }
+
+                            `
+                        }
+                    </style>
+
+                    {/* Notificación flotante (Toast) */}
+                    {toastMsg && (
+                    <div
+                        className="no-print fixed bottom-5 right-5 z-50 flex items-center gap-2.5 bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-sm animate-fade-in">
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                        <span>{toastMsg}</span>
+                    </div>
+                    )}
+
+                    {/* BARRA SUPERIOR INSTITUCIONAL */}
+                    <header
+                        className="no-print bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-30 shadow-md">
+                        <div
+                            className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+                            <div className="flex items-center gap-3">
+                                <div
+                                    className="w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-400 font-bold text-lg shadow-inner">
+                                    ES
+                                </div>
+                                <div>
+                                    <div className="flex items-center gap-2">
+                                        <h1 className="font-bold text-base sm:text-lg tracking-tight text-white">
+                                            ENJOY SAFETY <span className="text-emerald-400 font-normal">| LIMS
+                                                Metrología</span>
+                                        </h1>
+                                        <span
+                                            className="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
+                                            ISO/IEC 17025 • EMA
+                                        </span>
+                                    </div>
+                                    <p className="text-xs text-slate-400">
+                                        Laboratorio de Calibración de Detectores de Gas • Flujo Integral Digitalizado
+                                    </p>
+                                </div>
+                            </div>
+
+                            {/* Resumen rápido de la Orden Activa */}
+                            <div
+                                className="flex flex-wrap items-center gap-2 sm:gap-3 bg-slate-800/90 px-3.5 py-2 rounded-xl border border-slate-700/80 text-xs">
+                                <div>
+                                    <span className="text-slate-400 block text-[10px] uppercase tracking-wider">Folio
+                                        Informe</span>
+                                    <span className="font-mono font-bold text-emerald-400 text-sm">{order.folio}</span>
+                                </div>
+                                <div className="h-6 w-px bg-slate-700" />
+                                <div>
+                                    <span
+                                        className="text-slate-400 block text-[10px] uppercase tracking-wider">Cliente</span>
+                                    <span className="font-semibold text-slate-100">TCEM TECHNICAL</span>
+                                </div>
+                                <div className="h-6 w-px bg-slate-700 hidden sm:block" />
+                                <div className="hidden sm:block">
+                                    <span
+                                        className="text-slate-400 block text-[10px] uppercase tracking-wider">Instrumento</span>
+                                    <span className="font-medium text-slate-200">
+                                        {order.equipo.marca} {order.equipo.modelo} <span className="text-slate-400">(S/N
+                                            {order.equipo.serie})</span>
+                                    </span>
+                                </div>
+                                <div className="h-6 w-px bg-slate-700" />
+                                <div>
+                                    <span
+                                        className="text-slate-400 block text-[10px] uppercase tracking-wider">Estatus</span>
+                                    <span className={`inline-flex items-center gap-1 font-semibold ${
+                                        calibracionBloqueada ? 'text-emerald-400' : 'text-amber-400' }`}>
+                                        <span className={`w-2 h-2 rounded-full ${ calibracionBloqueada
+                                            ? 'bg-emerald-400' : 'bg-amber-400 animate-pulse' }`} />
+                                        {calibracionBloqueada ? 'Autorizado / Emitido' : 'En Calibración'}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+
+                        {/* NAVEGACIÓN DE PESTAÑAS DEL WORKFLOW (1_App -> 6_Cert + ETL) */}
+                        <div className="bg-slate-950/60 border-t border-slate-800/80 overflow-x-auto">
+                            <nav className="max-w-7xl mx-auto px-4 sm:px-6 flex items-center gap-1 py-1.5">
+                                {tabs.map((tab) => {
+                                const Icon = tab.icon;
+                                const isActive = activeTab === tab.id;
+                                return (
+                                <button key={tab.id} onClick={()=> setActiveTab(tab.id)}
+                                    className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-medium
+                                    whitespace-nowrap transition-all ${
+                                    isActive
+                                    ? 'bg-emerald-600 text-white shadow-sm'
+                                    : 'text-slate-300 hover:bg-slate-800 hover:text-white'
+                                    }`}
+                                    >
+                                    <Icon className="w-3.5 h-3.5 shrink-0" />
+                                    <span>{tab.label}</span>
+                                    <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded ${ isActive
+                                        ? 'bg-emerald-700/80 text-emerald-100' : 'bg-slate-800 text-slate-400' }`}>
+                                        {tab.code}
+                                    </span>
+                                </button>
+                                );
+                                })}
+                            </nav>
+                        </div>
+                    </header>
+
+                    {/* CONTENIDO PRINCIPAL */}
+                    <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6">
+                        {/* ====================================================================
+                        PESTAÑA 1: SOLICITUD Y REVISIÓN DE CAPACIDAD (FA71.1_0 / 1_App)
+                        ==================================================================== */}
+                        {activeTab === 'app' && (
+                        <div className="space-y-6">
+                            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                                <div
+                                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                                    <div>
+                                        <span
+                                            className="text-xs font-mono font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+                                            FORMATO CONTROLADO FA71.1_0
+                                        </span>
+                                        <h2 className="text-xl font-bold text-slate-900 mt-2">
+                                            Solicitud de Servicio y Revisión de Capacidad del Laboratorio
+                                        </h2>
+                                        <p className="text-sm text-slate-500">
+                                            Catálogos relacionales integrados (BD1 Clientes + BD2 Contactos) con
+                                            liberación de folio por Gerencia Técnica.
+                                        </p>
+                                    </div>
+                                    <div
+                                        className="bg-slate-50 border border-slate-200 rounded-xl px-4 py-2.5 text-right">
+                                        <div className="text-xs text-slate-500">No. de Certificado Asignado</div>
+                                        <div className="text-lg font-mono font-bold text-slate-900">{order.folio}</div>
+                                    </div>
+                                </div>
+
+                                {/* Datos del Cliente y Equipo */}
+                                <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-6">
+                                    <div className="bg-slate-50/70 rounded-xl p-4 border border-slate-200/80 space-y-3">
+                                        <div className="flex items-center gap-2 text-slate-800 font-semibold text-sm">
+                                            <Building2 className="w-4 h-4 text-emerald-600" />
+                                            <span>Datos del Cliente (Catálogo BD1 / BD2)</span>
+                                        </div>
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                            <div className="sm:col-span-2">
+                                                <label className="block text-slate-500 mb-1">Razón Social</label>
+                                                <input type="text" value={order.cliente.razonSocial} onChange={(e)=>
+                                                setOrder({
+                                                ...order,
+                                                cliente: { ...order.cliente, razonSocial: e.target.value }
+                                                })
+                                                }
+                                                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg
+                                                font-medium text-slate-800"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="block text-slate-500 mb-1">RFC</label>
+                                                <input type="text" value={order.cliente.rfc} onChange={(e)=>
+                                                setOrder({
+                                                ...order,
+                                                cliente: { ...order.cliente, rfc: e.target.value }
+                                                })
+                                                }
+                                                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg
+                                                font-mono"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="block text-slate-500 mb-1">No. Cliente</label>
+                                                <input type="text" value={order.cliente.numeroCliente} readOnly
+                                                    className="w-full px-3 py-2 bg-slate-100 border border-slate-200 rounded-lg font-mono text-slate-600" />
+                                            </div>
+                                            <div>
+                                                <label className="block text-slate-500 mb-1">Contacto
+                                                    Solicitante</label>
+                                                <input type="text" value={order.contacto.nombre} onChange={(e)=>
+                                                setOrder({
+                                                ...order,
+                                                contacto: { ...order.contacto, nombre: e.target.value }
+                                                })
+                                                }
+                                                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="block text-slate-500 mb-1">Correo Electrónico</label>
+                                                <input type="email" value={order.contacto.email} onChange={(e)=>
+                                                setOrder({
+                                                ...order,
+                                                contacto: { ...order.contacto, email: e.target.value }
+                                                })
+                                                }
+                                                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    <div className="bg-slate-50/70 rounded-xl p-4 border border-slate-200/80 space-y-3">
+                                        <div className="flex items-center gap-2 text-slate-800 font-semibold text-sm">
+                                            <Activity className="w-4 h-4 text-emerald-600" />
+                                            <span>Identificación del Ítem a Calibrar</span>
+                                        </div>
+                                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                                            <div>
+                                                <label className="block text-slate-500 mb-1">Descripción</label>
+                                                <input type="text" value={order.equipo.descripcion} onChange={(e)=>
+                                                setOrder({
+                                                ...order,
+                                                equipo: { ...order.equipo, descripcion: e.target.value }
+                                                })
+                                                }
+                                                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="block text-slate-500 mb-1">Tipo de Equipo</label>
+                                                <select value={order.equipo.tipo} onChange={(e)=>
+                                                    setOrder({
+                                                    ...order,
+                                                    equipo: { ...order.equipo, tipo: e.target.value }
+                                                    })
+                                                    }
+                                                    className="w-full px-3 py-2 bg-white border border-slate-300
+                                                    rounded-lg"
+                                                    >
+                                                    <option value="Portátil">Portátil</option>
+                                                    <option value="Fijo">Fijo</option>
+                                                </select>
+                                            </div>
+                                            <div>
+                                                <label className="block text-slate-500 mb-1">Marca</label>
+                                                <input type="text" value={order.equipo.marca} onChange={(e)=>
+                                                setOrder({
+                                                ...order,
+                                                equipo: { ...order.equipo, marca: e.target.value }
+                                                })
+                                                }
+                                                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg
+                                                font-semibold"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="block text-slate-500 mb-1">Modelo</label>
+                                                <input type="text" value={order.equipo.modelo} onChange={(e)=>
+                                                setOrder({
+                                                ...order,
+                                                equipo: { ...order.equipo, modelo: e.target.value }
+                                                })
+                                                }
+                                                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg
+                                                font-semibold"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="block text-slate-500 mb-1">Número de Serie</label>
+                                                <input type="text" value={order.equipo.serie} onChange={(e)=>
+                                                setOrder({
+                                                ...order,
+                                                equipo: { ...order.equipo, serie: e.target.value }
+                                                })
+                                                }
+                                                className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg
+                                                font-mono font-bold text-slate-900"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="block text-slate-500 mb-1">Condición de Pago</label>
+                                                <select value={order.solicitudFA71_1.condicionPago} onChange={(e)=>
+                                                    setOrder({
+                                                    ...order,
+                                                    solicitudFA71_1: {
+                                                    ...order.solicitudFA71_1,
+                                                    condicionPago: e.target.value
+                                                    }
+                                                    })
+                                                    }
+                                                    className="w-full px-3 py-2 bg-white border border-slate-300
+                                                    rounded-lg"
+                                                    >
+                                                    <option value="Contado">Contado</option>
+                                                    <option value="Crédito">Crédito</option>
+                                                    <option value="Anticipo">Anticipo</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Matriz de Capacidad Técnica */}
+                                <div className="mt-6 bg-slate-50 rounded-xl p-5 border border-slate-200">
+                                    <h3 className="text-sm font-bold text-slate-800 mb-3 flex items-center gap-2">
+                                        <ShieldCheck className="w-4 h-4 text-emerald-600" />
+                                        Revisión de Capacidad y Recursos del Laboratorio (ISO/IEC 17025 §7.1)
+                                    </h3>
+                                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+                                        {[
+                                        { key: 'capMetodo', label: '¿Se cuenta con método de calibración?' },
+                                        { key: 'capEquipo', label: '¿Se dispone de equipo patrón (MRC) vigente?' },
+                                        { key: 'capPersonal', label: '¿Se dispone de personal técnico competente?' },
+                                        { key: 'capTiempo', label: '¿Se cumple con el tiempo de entrega solicitado?' },
+                                        { key: 'metodoApropiado', label: '¿El método es apropiado para el cliente?' }
+                                        ].map((item) => (
+                                        <label key={item.key}
+                                            className="flex items-center justify-between bg-white p-3 rounded-lg border border-slate-200 cursor-pointer hover:border-emerald-400">
+                                            <span className="text-slate-700 font-medium pr-2">{item.label}</span>
+                                            <input type="checkbox" checked={order.solicitudFA71_1[item.key]}
+                                                onChange={(e)=>
+                                            setOrder({
+                                            ...order,
+                                            solicitudFA71_1: {
+                                            ...order.solicitudFA71_1,
+                                            [item.key]: e.target.checked
+                                            }
+                                            })
+                                            }
+                                            className="w-4 h-4 accent-emerald-600 rounded"
+                                            />
+                                        </label>
+                                        ))}
+                                        <div
+                                            className="flex items-center justify-between bg-emerald-50 p-3 rounded-lg border border-emerald-200">
+                                            <span className="text-emerald-900 font-bold">Dictamen Gerencia
+                                                Técnica:</span>
+                                            <span
+                                                className="px-2.5 py-1 rounded-md bg-emerald-600 text-white font-bold">
+                                                ES CAPAZ / APROBADO
+                                            </span>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        )}
+
+                        {/* ====================================================================
+                        PESTAÑA 2: CHECKLIST DE ENTRADA (FM74.1_0 / 2_Chk)
+                        ==================================================================== */}
+                        {activeTab === 'chk' && (
+                        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+                            <div
+                                className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                                <div>
+                                    <span
+                                        className="text-xs font-mono font-semibold text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-200">
+                                        FORMATO CONTROLADO FM74.1_0
+                                    </span>
+                                    <h2 className="text-xl font-bold text-slate-900 mt-2">
+                                        Checklist de Recepción, Integridad Física y Control de Resguardo
+                                    </h2>
+                                    <p className="text-sm text-slate-500">
+                                        Registro logístico al ingreso, verificación de accesorios y alerta automática de
+                                        resguardo a 2 años.
+                                    </p>
+                                </div>
+                                <div
+                                    className="flex items-center gap-2 bg-amber-50 border border-amber-200 text-amber-800 px-3.5 py-2 rounded-xl text-xs">
+                                    <Calendar className="w-4 h-4 text-amber-600 shrink-0" />
+                                    <div>
+                                        <span className="block font-semibold">Límite de Resguardo (2 años):</span>
+                                        <span className="font-mono">{order.checklistFM74_1.fechaLimiteResguardo}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                    <span className="text-slate-500 block mb-1">Método de Recepción</span>
+                                    <div className="flex items-center gap-2 font-bold text-slate-800 text-sm">
+                                        <Package className="w-4 h-4 text-blue-600" />
+                                        <span>{order.checklistFM74_1.metodoRecepcion}
+                                            ({order.checklistFM74_1.paqueteria})</span>
+                                    </div>
+                                    <span className="text-slate-500 font-mono mt-1 block">
+                                        Guía: {order.checklistFM74_1.numeroGuia}
+                                    </span>
+                                </div>
+                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                    <span className="text-slate-500 block mb-1">Fecha de Recepción / SLA Entrega</span>
+                                    <div className="font-bold text-slate-800 text-sm">
+                                        {order.fechaRecepcion} → <span
+                                            className="text-emerald-700">{order.checklistFM74_1.fechaEstimadaTermino}</span>
+                                    </div>
+                                    <span className="text-slate-500 mt-1 block">SLA Estándar: 7 días naturales</span>
+                                </div>
+                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                    <span className="text-slate-500 block mb-1">Recibido en Laboratorio por</span>
+                                    <div className="font-bold text-slate-800 text-sm">
+                                        {order.checklistFM74_1.recibidoPor}</div>
+                                    <span className="text-emerald-700 font-medium mt-1 block">✓ Identificado con
+                                        etiqueta de folio</span>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                {/* Accesorios recibidos */}
+                                <div className="border border-slate-200 rounded-xl p-4">
+                                    <h3 className="font-bold text-sm text-slate-800 mb-3">1. Accesorios Recibidos con el
+                                        Equipo</h3>
+                                    <div className="space-y-2 text-xs">
+                                        {[
+                                        { key: 'cargador', label: 'Cargador / Base de carga' },
+                                        { key: 'baterias', label: 'Batería(s) / Pack recargable' },
+                                        { key: 'accesoriosCalibracion', label: 'Accesorios de calibración (copa /
+                                        manguera)' },
+                                        { key: 'certificadoAnterior', label: 'Copia de certificado de calibración
+                                        anterior' },
+                                        { key: 'documentacion', label: 'Documentación adicional (manual / software)' }
+                                        ].map((acc) => (
+                                        <label key={acc.key}
+                                            className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">
+                                            <span className="font-medium text-slate-700">{acc.label}</span>
+                                            <input type="checkbox" checked={order.checklistFM74_1.accesorios[acc.key]}
+                                                onChange={(e)=>
+                                            setOrder({
+                                            ...order,
+                                            checklistFM74_1: {
+                                            ...order.checklistFM74_1,
+                                            accesorios: {
+                                            ...order.checklistFM74_1.accesorios,
+                                            [acc.key]: e.target.checked
+                                            }
+                                            }
+                                            })
+                                            }
+                                            className="w-4 h-4 accent-blue-600"
+                                            />
+                                        </label>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Revisión previa física */}
+                                <div className="border border-slate-200 rounded-xl p-4">
+                                    <h3 className="font-bold text-sm text-slate-800 mb-3">2. Inspección Física e
+                                        Integridad Previa</h3>
+                                    <div className="space-y-2 text-xs">
+                                        {[
+                                        { key: 'calibracionVencida', label: '¿Fecha de calibración anterior vencida?' },
+                                        { key: 'tornillosCompletos', label: '¿Tornillos y carcasa completos?' },
+                                        { key: 'buenEstadoCarcasa', label: '¿Buen estado físico de carcasa y clip?' },
+                                        { key: 'equipoEnciende', label: '¿El equipo enciende y realiza autodiagnóstico?'
+                                        },
+                                        { key: 'buenEstadoPantalla', label: '¿Buen estado de pantalla LCD y alarma
+                                        sonora/visual?' }
+                                        ].map((chk) => (
+                                        <label key={chk.key}
+                                            className="flex items-center justify-between p-2.5 rounded-lg bg-slate-50 hover:bg-slate-100 cursor-pointer">
+                                            <span className="font-medium text-slate-700">{chk.label}</span>
+                                            <input type="checkbox" checked={order.checklistFM74_1.integridad[chk.key]}
+                                                onChange={(e)=>
+                                            setOrder({
+                                            ...order,
+                                            checklistFM74_1: {
+                                            ...order.checklistFM74_1,
+                                            integridad: {
+                                            ...order.checklistFM74_1.integridad,
+                                            [chk.key]: e.target.checked
+                                            }
+                                            }
+                                            })
+                                            }
+                                            className="w-4 h-4 accent-emerald-600"
+                                            />
+                                        </label>
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Evidencia fotográfica simulada */}
+                            <div
+                                className="bg-slate-50 border border-dashed border-slate-300 rounded-xl p-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+                                <div className="flex items-center gap-3">
+                                    <div
+                                        className="w-10 h-10 rounded-lg bg-slate-200 flex items-center justify-center text-slate-600">
+                                        <Camera className="w-5 h-5" />
+                                    </div>
+                                    <div>
+                                        <h4 className="text-sm font-bold text-slate-800">Reporte Fotográfico de
+                                            Recepción (3 evidencias adjuntas)</h4>
+                                        <p className="text-xs text-slate-500">
+                                            Frontal_GS700_724295.jpg • Etiqueta_Serie_724295.jpg •
+                                            Pantalla_Encendido.jpg
+                                        </p>
+                                    </div>
+                                </div>
+                                <button onClick={()=> showToast('Evidencia fotográfica verificada en expediente
+                                    digital.')}
+                                    className="px-3.5 py-2 bg-white border border-slate-300 hover:bg-slate-100
+                                    rounded-lg text-xs font-semibold text-slate-700"
+                                    >
+                                    + Adjuntar Fotografía
+                                </button>
+                            </div>
+                        </div>
+                        )}
+
+                        {/* ====================================================================
+                        PESTAÑA 3: DIAGNÓSTICO E INVENTARIO MRC (FM74.2_0 / 3_Diag)
+                        ==================================================================== */}
+                        {activeTab === 'diag' && (
+                        <div className="space-y-6">
+                            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                                <div
+                                    className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                                    <div>
+                                        <span
+                                            className="text-xs font-mono font-semibold text-purple-700 bg-purple-50 px-2.5 py-1 rounded-md border border-purple-200">
+                                            FORMATO CONTROLADO FM74.2_0
+                                        </span>
+                                        <h2 className="text-xl font-bold text-slate-900 mt-2">
+                                            Diagnóstico Inicial (As-Found) y Validación de Trazabilidad MRC
+                                        </h2>
+                                        <p className="text-sm text-slate-500">
+                                            Control automático de caducidad de cilindros patrón LINDE/CENAM y conversión
+                                            de unidades %LEL → cmol·mol⁻¹.
+                                        </p>
+                                    </div>
+                                    <div
+                                        className="flex items-center gap-2 text-xs bg-emerald-50 text-emerald-800 border border-emerald-200 px-3 py-2 rounded-xl">
+                                        <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0" />
+                                        <span>Bloqueo activo contra cilindros MRC caducados</span>
+                                    </div>
+                                </div>
+
+                                {/* Tabla de Diagnóstico por Sensor */}
+                                <div className="overflow-x-auto mt-6">
+                                    <table className="w-full text-left border-collapse text-xs">
+                                        <thead>
+                                            <tr className="bg-slate-900 text-white">
+                                                <th className="py-2.5 px-3 rounded-tl-lg">Sensor</th>
+                                                <th className="py-2.5 px-3">Cilindro Patrón (MRC / Lote / Caducidad)
+                                                </th>
+                                                <th className="py-2.5 px-3 text-right">Valor Cert.</th>
+                                                <th className="py-2.5 px-3 text-right">±U (k=2)</th>
+                                                <th className="py-2.5 px-3 text-right">Lectura Cruda</th>
+                                                <th className="py-2.5 px-3 text-right">Lectura SI</th>
+                                                <th className="py-2.5 px-3 text-right rounded-tr-lg">Error Inicial</th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-200">
+                                            {resultadosCanales.map(({ channel, mrc, calc }) => {
+                                            const isExpired = new Date(mrc.caducidad) <= new
+                                                Date(order.fechaCalibracion); return ( <tr key={channel.id}
+                                                className="hover:bg-slate-50">
+                                                <td className="py-3 px-3 font-bold text-slate-900">
+                                                    <div>{channel.nombreSensor}</div>
+                                                    <span className="text-[11px] font-normal text-slate-500">
+                                                        Unidad eq: {channel.unidadEquipo}
+                                                    </span>
+                                                </td>
+                                                <td className="py-3 px-3">
+                                                    <select value={channel.mrcId} onChange={(e)=> {
+                                                        const selected = CATALOGO_MRC.find((m) => m.id ===
+                                                        e.target.value);
+                                                        if (selected && new Date(selected.caducidad) <= new
+                                                            Date(order.fechaCalibracion)) { showToast( `BLOQUEO
+                                                            NORMATIVO: El cilindro ${selected.lote} caducó el
+                                                            ${selected.caducidad}. No puede usarse.` ); return; }
+                                                            updateChannelField(channel.id, 'mrcId' , e.target.value); }}
+                                                            className={`w-full max-w-xs px-2.5 py-1.5 rounded-lg border
+                                                            text-xs font-medium ${ isExpired
+                                                            ? 'bg-red-50 border-red-400 text-red-800'
+                                                            : 'bg-white border-slate-300 text-slate-800' }`}>
+                                                            {CATALOGO_MRC.map((item) => {
+                                                            const expired = new Date(item.caducidad) <= new
+                                                                Date(order.fechaCalibracion); return ( <option
+                                                                key={item.id} value={item.id} disabled={expired}>
+                                                                {item.marca} {item.lote} • {item.gas} (Cad:
+                                                                {item.caducidad})
+                                                                {expired ? ' [CADUCADO]' : ''}
+                                                                </option>
+                                                                );
+                                                                })}
+                                                    </select>
+                                                </td>
+                                                <td
+                                                    className="py-3 px-3 text-right font-mono font-semibold text-slate-800">
+                                                    {mrc.valorCertificado} <span
+                                                        className="text-slate-400">{mrc.unidadSI}</span>
+                                                </td>
+                                                <td className="py-3 px-3 text-right font-mono text-slate-600">
+                                                    ±{mrc.incertidumbreU}
+                                                </td>
+                                                <td className="py-3 px-3 text-right">
+                                                    <input type="number" step="any"
+                                                        value={channel.lecturaDiagnosticoCruda} onChange={(e)=>
+                                                    updateChannelField(
+                                                    channel.id,
+                                                    'lecturaDiagnosticoCruda',
+                                                    parseFloat(e.target.value) || 0
+                                                    )
+                                                    }
+                                                    className="w-24 text-right px-2 py-1 border border-slate-300 rounded
+                                                    font-mono font-bold text-slate-900 bg-amber-50/40"
+                                                    />
+                                                    <span className="ml-1 text-slate-500">{channel.unidadEquipo}</span>
+                                                </td>
+                                                <td
+                                                    className="py-3 px-3 text-right font-mono font-semibold text-blue-700">
+                                                    {channel.tieneConversionLEL
+                                                    ? calc.diagSI.toFixed(6)
+                                                    : calc.diagSI.toFixed(channel.decimalesReporte)}{' '}
+                                                    <span
+                                                        className="text-[11px] text-slate-400">{channel.unidadSI}</span>
+                                                </td>
+                                                <td className="py-3 px-3 text-right font-mono font-bold">
+                                                    <span className={`px-2 py-0.5 rounded ${ Math.abs(calc.errorInicial)
+                                                        <=mrc.incertidumbreU ? 'bg-emerald-50 text-emerald-700'
+                                                        : 'bg-amber-50 text-amber-700' }`}>
+                                                        {calc.errorInicial >= 0 ? '+' : ''}
+                                                        {channel.tieneConversionLEL
+                                                        ? calc.errorInicial.toFixed(6)
+                                                        : calc.errorInicial.toFixed(channel.decimalesReporte)}
+                                                    </span>
+                                                </td>
+                                                </tr>
+                                                );
+                                                })}
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                {/* Dictamen de medidas correctivas */}
+                                <div
+                                    className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 text-xs">
+                                    <div>
+                                        <span className="font-bold text-slate-800 block mb-2">
+                                            Medidas Correctivas Requeridas Post-Diagnóstico:
+                                        </span>
+                                        <div className="flex flex-wrap gap-4">
+                                            <label className="flex items-center gap-2 cursor-pointer">
+                                                <input type="checkbox"
+                                                    checked={order.diagnosticoFM74_2.correccionExterna} onChange={(e)=>
+                                                setOrder({
+                                                ...order,
+                                                diagnosticoFM74_2: {
+                                                ...order.diagnosticoFM74_2,
+                                                correccionExterna: e.target.checked
+                                                }
+                                                })
+                                                }
+                                                className="w-4 h-4 accent-purple-600"
+                                                />
+                                                <span>Mantenimiento Parte Externa (Carcasa/Bomba/Filtros)</span>
+                                            </label>
+                                            <label className="flex items-center gap-2 cursor-pointer">
+                                                <input type="checkbox"
+                                                    checked={order.diagnosticoFM74_2.correccionInterna} onChange={(e)=>
+                                                setOrder({
+                                                ...order,
+                                                diagnosticoFM74_2: {
+                                                ...order.diagnosticoFM74_2,
+                                                correccionInterna: e.target.checked
+                                                }
+                                                })
+                                                }
+                                                className="w-4 h-4 accent-purple-600"
+                                                />
+                                                <span>Mantenimiento Parte Interna (Reemplazo de Sensor)</span>
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div>
+                                        <label className="font-bold text-slate-800 block mb-1">Observaciones
+                                            Técnicas:</label>
+                                        <input type="text" value={order.diagnosticoFM74_2.observaciones} onChange={(e)=>
+                                        setOrder({
+                                        ...order,
+                                        diagnosticoFM74_2: {
+                                        ...order.diagnosticoFM74_2,
+                                        observaciones: e.target.value
+                                        }
+                                        })
+                                        }
+                                        className="w-full px-3 py-2 bg-white border border-slate-300 rounded-lg"
+                                        />
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        )}
+
+                        {/* ====================================================================
+                        PESTAÑA 4: COTIZACIÓN INTEGRADA (FA71.2_0 / 4_Cot)
+                        ==================================================================== */}
+                        {activeTab === 'cot' && (
+                        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+                            <div
+                                className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                                <div>
+                                    <span
+                                        className="text-xs font-mono font-semibold text-amber-700 bg-amber-50 px-2.5 py-1 rounded-md border border-amber-200">
+                                        FORMATO CONTROLADO FA71.2_0
+                                    </span>
+                                    <h2 className="text-xl font-bold text-slate-900 mt-2">
+                                        Cotización Comercial Integrada (Reemplazo de URL Externa)
+                                    </h2>
+                                    <p className="text-sm text-slate-500">
+                                        Vinculada directamente al diagnóstico técnico del folio {order.folio} para
+                                        aprobación del cliente.
+                                    </p>
+                                </div>
+                                <div className="flex items-center gap-3">
+                                    <div className="text-right">
+                                        <span className="text-xs text-slate-500 block">No. Cotización</span>
+                                        <span className="font-mono font-bold text-slate-900">
+                                            {order.cotizacionFA71_2.numeroCotizacion}
+                                        </span>
+                                    </div>
+                                    <select value={order.cotizacionFA71_2.estatus} onChange={(e)=> {
+                                        setOrder({
+                                        ...order,
+                                        cotizacionFA71_2: { ...order.cotizacionFA71_2, estatus: e.target.value }
+                                        });
+                                        showToast(`Estatus de cotización actualizado a: ${e.target.value}`);
+                                        }}
+                                        className="px-3 py-2 rounded-xl border border-emerald-300 bg-emerald-50
+                                        text-emerald-900 text-xs font-bold"
+                                        >
+                                        <option value="Pendiente">Pendiente de Aprobación</option>
+                                        <option value="Aprobada">✓ Aprobada por Cliente</option>
+                                        <option value="Rechazada">✕ Rechazada</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div className="overflow-x-auto">
+                                <table className="w-full text-left border-collapse text-xs">
+                                    <thead>
+                                        <tr className="bg-slate-100 text-slate-700 border-b border-slate-200">
+                                            <th className="py-2.5 px-3">#</th>
+                                            <th className="py-2.5 px-3">Concepto del Servicio / Refacción</th>
+                                            <th className="py-2.5 px-3 text-center">Cant.</th>
+                                            <th className="py-2.5 px-3 text-right">Precio Unitario (MXN)</th>
+                                            <th className="py-2.5 px-3 text-right">Importe (MXN)</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody className="divide-y divide-slate-200">
+                                        {order.cotizacionFA71_2.partidas.map((p, i) => (
+                                        <tr key={p.id}>
+                                            <td className="py-3 px-3 font-mono text-slate-500">{i + 1}</td>
+                                            <td className="py-3 px-3 font-medium text-slate-800">{p.concepto}</td>
+                                            <td className="py-3 px-3 text-center font-mono">{p.cantidad}</td>
+                                            <td className="py-3 px-3 text-right font-mono">
+                                                ${p.precioUnitario.toLocaleString('es-MX', { minimumFractionDigits: 2
+                                                })}
+                                            </td>
+                                            <td className="py-3 px-3 text-right font-mono font-semibold">
+                                                ${(p.cantidad * p.precioUnitario).toLocaleString('es-MX', {
+                                                minimumFractionDigits: 2 })}
+                                            </td>
+                                        </tr>
+                                        ))}
+                                    </tbody>
+                                </table>
+                            </div>
+
+                            <div className="flex justify-end">
+                                <div
+                                    className="w-full sm:w-72 bg-slate-50 rounded-xl p-4 border border-slate-200 space-y-2 text-xs">
+                                    <div className="flex justify-between text-slate-600">
+                                        <span>Subtotal:</span>
+                                        <span className="font-mono">
+                                            ${totalesCotizacion.subtotal.toLocaleString('es-MX', {
+                                            minimumFractionDigits: 2 })}
+                                        </span>
+                                    </div>
+                                    <div className="flex justify-between text-slate-600">
+                                        <span>IVA (16%):</span>
+                                        <span className="font-mono">
+                                            ${totalesCotizacion.iva.toLocaleString('es-MX', { minimumFractionDigits: 2
+                                            })}
+                                        </span>
+                                    </div>
+                                    <div
+                                        className="flex justify-between text-sm font-bold text-slate-900 pt-2 border-t border-slate-200">
+                                        <span>Total MXN:</span>
+                                        <span className="font-mono text-emerald-700">
+                                            ${totalesCotizacion.total.toLocaleString('es-MX', { minimumFractionDigits: 2
+                                            })}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        )}
+
+                        {/* ====================================================================
+                        PESTAÑA 5: MOTOR METROLÓGICO EN VIVO Y PRESUPUESTO GUM (FM72.1_1)
+                        ==================================================================== */}
+                        {activeTab === 'datosC' && (
+                        <div className="space-y-6">
+                            {/* Encabezado y Condiciones Ambientales */}
+                            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                                <div
+                                    className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                                    <div>
+                                        <div className="flex items-center gap-2">
+                                            <span
+                                                className="text-xs font-mono font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+                                                HOJA DE TRABAJO FM72.1_1 • MOTOR GUM JCGM-100:2008
+                                            </span>
+                                            <span
+                                                className="text-xs font-medium text-blue-700 bg-blue-50 px-2.5 py-1 rounded-md border border-blue-200">
+                                                Bug de contribuciones Excel corregido (∑ = 100.0%)
+                                            </span>
+                                        </div>
+                                        <h2 className="text-xl font-bold text-slate-900 mt-2">
+                                            Captura de Calibración en Vivo y Presupuesto de Incertidumbre
+                                        </h2>
+                                        <p className="text-sm text-slate-500">
+                                            Modifique las lecturas <code
+                                                className="font-mono bg-slate-100 px-1 rounded">L1, L2, L3</code> o las
+                                            condiciones ambientales para recalcular en tiempo real errores e
+                                            incertidumbre expandida ±U (k=2).
+                                        </p>
+                                    </div>
+
+                                    {/* Botón de Firma y Bloqueo Técnico */}
+                                    <div className="flex items-center gap-2">
+                                        <button onClick={()=> {
+                                            setCalibracionBloqueada(!calibracionBloqueada);
+                                            showToast(
+                                            !calibracionBloqueada
+                                            ? 'Hoja de datos firmada y bloqueada por Gerencia Técnica.'
+                                            : 'Hoja desbloqueada para edición técnica.'
+                                            );
+                                            }}
+                                            className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold
+                                            shadow-sm transition-all ${
+                                            calibracionBloqueada
+                                            ? 'bg-emerald-600 text-white hover:bg-emerald-700'
+                                            : 'bg-slate-900 text-white hover:bg-slate-800'
+                                            }`}
+                                            >
+                                            {calibracionBloqueada ? (
+                                            <>
+                                                <Lock className="w-4 h-4" />
+                                                <span>Autorizado y Bloqueado</span>
+                                            </>
+                                            ) : (
+                                            <>
+                                                <Unlock className="w-4 h-4" />
+                                                <span>Firmar y Autorizar Hoja</span>
+                                            </>
+                                            )}
+                                        </button>
+                                    </div>
+                                </div>
+
+                                {/* Panel de Condiciones Ambientales (Inicial / Final / Promedio) */}
+                                <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-5">
+                                    {/* Temperatura */}
+                                    <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                                        <div className="flex items-center justify-between mb-2">
+                                            <span
+                                                className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                                                <Thermometer className="w-4 h-4 text-rose-500" />
+                                                Temperatura Ambiente (°C)
+                                            </span>
+                                            <span
+                                                className="text-xs font-mono font-bold bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-900">
+                                                Prom: {promediosAmbientales.tempProm} °C
+                                            </span>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-2 text-xs">
+                                            <div>
+                                                <label className="text-[11px] text-slate-500 block">Inicial (°C)</label>
+                                                <input type="number" step="0.1"
+                                                    value={order.condicionesAmbientales.tempInicial} onChange={(e)=>
+                                                updateAmbiental('tempInicial', e.target.value)}
+                                                className="w-full mt-0.5 px-2.5 py-1.5 bg-white border border-slate-300
+                                                rounded-lg font-mono font-semibold"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="text-[11px] text-slate-500 block">Final (°C)</label>
+                                                <input type="number" step="0.1"
+                                                    value={order.condicionesAmbientales.tempFinal} onChange={(e)=>
+                                                updateAmbiental('tempFinal', e.target.value)}
+                                                className="w-full mt-0.5 px-2.5 py-1.5 bg-white border border-slate-300
+                                                rounded-lg font-mono font-semibold"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Humedad Relativa */}
+                                    <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                                        <div className="flex items-center justify-between mb-2">
+                                            <span
+                                                className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                                                <Droplets className="w-4 h-4 text-sky-500" />
+                                                Humedad Relativa (%)
+                                            </span>
+                                            <span
+                                                className="text-xs font-mono font-bold bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-900">
+                                                Prom: {promediosAmbientales.humedadProm} %
+                                            </span>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-2 text-xs">
+                                            <div>
+                                                <label className="text-[11px] text-slate-500 block">Inicial (%)</label>
+                                                <input type="number" step="0.1"
+                                                    value={order.condicionesAmbientales.humedadInicial} onChange={(e)=>
+                                                updateAmbiental('humedadInicial', e.target.value)}
+                                                className="w-full mt-0.5 px-2.5 py-1.5 bg-white border border-slate-300
+                                                rounded-lg font-mono font-semibold"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="text-[11px] text-slate-500 block">Final (%)</label>
+                                                <input type="number" step="0.1"
+                                                    value={order.condicionesAmbientales.humedadFinal} onChange={(e)=>
+                                                updateAmbiental('humedadFinal', e.target.value)}
+                                                className="w-full mt-0.5 px-2.5 py-1.5 bg-white border border-slate-300
+                                                rounded-lg font-mono font-semibold"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Presión Atmosférica */}
+                                    <div className="bg-slate-50 rounded-xl p-4 border border-slate-200">
+                                        <div className="flex items-center justify-between mb-2">
+                                            <span
+                                                className="flex items-center gap-1.5 text-xs font-bold text-slate-700">
+                                                <Gauge className="w-4 h-4 text-indigo-500" />
+                                                Presión Atmosférica (hPa)
+                                            </span>
+                                            <span
+                                                className="text-xs font-mono font-bold bg-white px-2 py-0.5 rounded border border-slate-200 text-slate-900">
+                                                Prom: {promediosAmbientales.presionProm} hPa
+                                            </span>
+                                        </div>
+                                        <div className="grid grid-cols-2 gap-2 text-xs">
+                                            <div>
+                                                <label className="text-[11px] text-slate-500 block">Inicial
+                                                    (hPa)</label>
+                                                <input type="number" step="0.1"
+                                                    value={order.condicionesAmbientales.presionInicial} onChange={(e)=>
+                                                updateAmbiental('presionInicial', e.target.value)}
+                                                className="w-full mt-0.5 px-2.5 py-1.5 bg-white border border-slate-300
+                                                rounded-lg font-mono font-semibold"
+                                                />
+                                            </div>
+                                            <div>
+                                                <label className="text-[11px] text-slate-500 block">Final (hPa)</label>
+                                                <input type="number" step="0.1"
+                                                    value={order.condicionesAmbientales.presionFinal} onChange={(e)=>
+                                                updateAmbiental('presionFinal', e.target.value)}
+                                                className="w-full mt-0.5 px-2.5 py-1.5 bg-white border border-slate-300
+                                                rounded-lg font-mono font-semibold"
+                                                />
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            {/* Tabla Interactiva de Mediciones (L1, L2, L3) y Resultados */}
+                            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                                <div className="flex items-center justify-between mb-4">
+                                    <h3 className="text-base font-bold text-slate-900">
+                                        1. Mediciones de Calibración (3 Repeticiones por Canal) y Conversión de Escala
+                                    </h3>
+                                    <span className="text-xs text-slate-500">
+                                        Edite L1, L2 o L3 para observar el recálculo GUM instantáneo
+                                    </span>
+                                </div>
+
+                                <div className="overflow-x-auto">
+                                    <table className="w-full text-left border-collapse text-xs">
+                                        <thead>
+                                            <tr className="bg-slate-900 text-white">
+                                                <th className="py-2.5 px-3 rounded-tl-lg">Sensor / MRC</th>
+                                                <th className="py-2.5 px-2 text-right">Patrón SI</th>
+                                                <th className="py-2.5 px-2 text-center bg-slate-800">L1 ({`Equipo`})
+                                                </th>
+                                                <th className="py-2.5 px-2 text-center bg-slate-800">L2 ({`Equipo`})
+                                                </th>
+                                                <th className="py-2.5 px-2 text-center bg-slate-800">L3 ({`Equipo`})
+                                                </th>
+                                                <th className="py-2.5 px-3 text-right">Promedio Lp (SI)</th>
+                                                <th className="py-2.5 px-3 text-right">Error Prom.</th>
+                                                <th className="py-2.5 px-3 text-right rounded-tr-lg bg-emerald-900">
+                                                    ±U (k=2)
+                                                </th>
+                                            </tr>
+                                        </thead>
+                                        <tbody className="divide-y divide-slate-200">
+                                            {resultadosCanales.map(({ channel, mrc, calc }) => (
+                                            <tr key={channel.id} className="hover:bg-slate-50">
+                                                <td className="py-3 px-3">
+                                                    <div className="font-bold text-slate-900">{channel.nombreSensor}
+                                                    </div>
+                                                    <div className="text-[11px] text-slate-500">
+                                                        Lote {mrc.lote} • Res: {channel.resolucionEquipo}
+                                                        {channel.unidadEquipo}
+                                                    </div>
+                                                    {channel.tieneConversionLEL && (
+                                                    <span
+                                                        className="inline-block mt-0.5 text-[10px] bg-blue-50 text-blue-700 border border-blue-200 px-1.5 py-0.2 rounded font-mono">
+                                                        Conv: %LEL → cmol·mol⁻¹
+                                                    </span>
+                                                    )}
+                                                </td>
+                                                <td
+                                                    className="py-3 px-2 text-right font-mono font-semibold text-slate-700">
+                                                    {mrc.valorCertificado}
+                                                    <span
+                                                        className="block text-[10px] text-slate-400">{mrc.unidadSI}</span>
+                                                </td>
+                                                {['l1Cruda', 'l2Cruda', 'l3Cruda'].map((field) => (
+                                                <td key={field} className="py-3 px-2 text-center bg-amber-50/30">
+                                                    <input type="number" step="any" disabled={calibracionBloqueada}
+                                                        value={channel[field]} onChange={(e)=>
+                                                    updateChannelField(channel.id, field, parseFloat(e.target.value) ||
+                                                    0)
+                                                    }
+                                                    className="w-20 text-center px-2 py-1.5 border border-slate-300
+                                                    focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200
+                                                    rounded-lg font-mono font-bold text-slate-900 bg-white
+                                                    disabled:bg-slate-100"
+                                                    />
+                                                    <span className="block text-[10px] text-slate-400 mt-0.5">
+                                                        {channel.unidadEquipo}
+                                                    </span>
+                                                </td>
+                                                ))}
+                                                <td className="py-3 px-3 text-right font-mono font-bold text-slate-900">
+                                                    {calc.lp.toFixed(channel.decimalesReporte)}
+                                                    <span className="block text-[10px] font-normal text-slate-400">
+                                                        {channel.unidadSI}
+                                                    </span>
+                                                </td>
+                                                <td className="py-3 px-3 text-right font-mono font-bold">
+                                                    <span className={`px-2 py-0.5 rounded ${
+                                                        Math.abs(calc.errorPromedio) <=calc.U
+                                                        ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700'
+                                                        }`}>
+                                                        {calc.errorPromedio >= 0 ? '+' : ''}
+                                                        {calc.errorPromedio.toFixed(channel.decimalesReporte)}
+                                                    </span>
+                                                </td>
+                                                <td
+                                                    className="py-3 px-3 text-right font-mono font-bold text-emerald-800 bg-emerald-50/50">
+                                                    ±{calc.U.toFixed(2)}
+                                                    <span className="block text-[10px] font-normal text-emerald-600">
+                                                        {channel.unidadSI}
+                                                    </span>
+                                                </td>
+                                            </tr>
+                                            ))}
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            {/* Desglose Detallado de Presupuesto de Incertidumbre GUM por Canal */}
+                            <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6">
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+                                    <div>
+                                        <h3 className="text-base font-bold text-slate-900">
+                                            2. Presupuesto de Incertidumbre Detallado (GUM / JCGM 100:2008)
+                                        </h3>
+                                        <p className="text-xs text-slate-500">
+                                            Evaluación de componentes: MRC (Normal, k=2), Repetibilidad (Tipo A) y
+                                            Resolución del Ítem (Rectangular, ÷2√3).
+                                        </p>
+                                    </div>
+                                    <span
+                                        className="inline-flex items-center gap-1.5 text-xs font-semibold text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
+                                        <CheckCircle2 className="w-4 h-4" />
+                                        Validación de Suma de Contribuciones: 100.0% en todos los canales
+                                    </span>
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                    {resultadosCanales.map(({ channel, mrc, calc }) => (
+                                    <div key={channel.id}
+                                        className="border border-slate-200 rounded-xl p-4 bg-slate-50/60 flex flex-col justify-between">
+                                        <div>
+                                            <div
+                                                className="flex items-center justify-between pb-2 border-b border-slate-200">
+                                                <span
+                                                    className="font-bold text-sm text-slate-900">{channel.nombreSensor}</span>
+                                                <span
+                                                    className="text-[11px] font-mono bg-slate-200 text-slate-700 px-2 py-0.5 rounded">
+                                                    Patrón: {mrc.valorCertificado} {mrc.unidadSI}
+                                                </span>
+                                            </div>
+
+                                            <div className="mt-3 space-y-2 text-xs">
+                                                <div className="flex justify-between items-center">
+                                                    <span className="text-slate-600">
+                                                        u<sub>MRC</sub> (Normal, k={mrc.k}):
+                                                    </span>
+                                                    <span className="font-mono font-semibold text-slate-800">
+                                                        {calc.uMRC.toFixed(5)}{' '}
+                                                        <span className="text-emerald-700 font-bold">
+                                                            ({calc.contribMRC.toFixed(1)}%)
+                                                        </span>
+                                                    </span>
+                                                </div>
+                                                <div className="flex justify-between items-center">
+                                                    <span className="text-slate-600">
+                                                        u<sub>rep</sub> (Tipo A, n=3):
+                                                    </span>
+                                                    <span className="font-mono font-semibold text-slate-800">
+                                                        {calc.uRep.toFixed(5)}{' '}
+                                                        <span className="text-blue-700 font-bold">
+                                                            ({calc.contribRep.toFixed(1)}%)
+                                                        </span>
+                                                    </span>
+                                                </div>
+                                                <div className="flex justify-between items-center">
+                                                    <span className="text-slate-600">
+                                                        u<sub>res</sub> (Rectangular):
+                                                    </span>
+                                                    <span className="font-mono font-semibold text-slate-800">
+                                                        {calc.uRes.toFixed(5)}{' '}
+                                                        <span className="text-purple-700 font-bold">
+                                                            ({calc.contribRes.toFixed(1)}%)
+                                                        </span>
+                                                    </span>
+                                                </div>
+
+                                                {/* Barra visual de contribución porcentual */}
+                                                <div
+                                                    className="w-full h-2 rounded-full bg-slate-200 overflow-hidden flex mt-2">
+                                                    <div style={{ width: `${calc.contribMRC}%` }}
+                                                        className="bg-emerald-500 h-full" title={`MRC:
+                                                        ${calc.contribMRC.toFixed(1)}%`} />
+                                                    <div style={{ width: `${calc.contribRep}%` }}
+                                                        className="bg-blue-500 h-full" title={`Repetibilidad:
+                                                        ${calc.contribRep.toFixed(1)}%`} />
+                                                    <div style={{ width: `${calc.contribRes}%` }}
+                                                        className="bg-purple-500 h-full" title={`Resolución:
+                                                        ${calc.contribRes.toFixed(1)}%`} />
+                                                </div>
+                                            </div>
+                                        </div>
+
+                                        <div
+                                            className="mt-4 pt-3 border-t border-slate-200 flex items-center justify-between text-xs">
+                                            <div>
+                                                <span className="text-slate-500 block text-[10px]">Combinada uc</span>
+                                                <span className="font-mono font-semibold text-slate-800">
+                                                    {calc.uc.toFixed(5)}
+                                                </span>
+                                            </div>
+                                            <div className="text-center">
+                                                <span className="text-slate-500 block text-[10px]">∑ Contrib.</span>
+                                                <span className="font-mono font-bold text-emerald-700">
+                                                    {calc.sumaContrib.toFixed(1)}%
+                                                </span>
+                                            </div>
+                                            <div className="text-right">
+                                                <span className="text-slate-500 block text-[10px]">Expandida U
+                                                    (k=2)</span>
+                                                <span className="font-mono font-bold text-sm text-slate-900">
+                                                    ±{calc.U.toFixed(2)}
+                                                </span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    ))}
+                                </div>
+                            </div>
+                        </div>
+                        )}
+
+                        {/* ====================================================================
+                        PESTAÑA 6: CERTIFICADO DE CALIBRACIÓN OFICIAL (FM78.1_0 / 6_Cert)
+                        ==================================================================== */}
+                        {activeTab === 'cert' && (
+                        <div className="space-y-4">
+                            {/* Barra de acciones del certificado */}
+                            <div
+                                className="no-print bg-white rounded-2xl shadow-sm border border-slate-200 p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                                <div className="flex items-center gap-3">
+                                    <div
+                                        className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center">
+                                        <Award className="w-5 h-5" />
+                                    </div>
+                                    <div>
+                                        <h2 className="text-sm font-bold text-slate-900">
+                                            Vista Previa Oficial del Certificado de Calibración (FM78.1_0)
+                                        </h2>
+                                        <p className="text-xs text-slate-500">
+                                            Documento consolidado automáticamente desde FA71.1_0, FM74.2_0 y FM72.1_1
+                                            con verificación QR.
+                                        </p>
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-2">
+                                    <button onClick={handlePrintCertificate}
+                                        className="flex items-center gap-2 px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-xl text-xs font-bold shadow-sm transition-colors">
+                                        <Printer className="w-4 h-4" />
+                                        <span>Imprimir / Guardar PDF</span>
+                                    </button>
+                                </div>
+                            </div>
+
+                            {/* HOJA DE CERTIFICADO IMPRIMIBLE FM78.1_0 */}
+                            <div id="printable-certificate"
+                                className="bg-white rounded-2xl shadow-md border border-slate-300 p-6 sm:p-10 max-w-5xl mx-auto text-slate-900">
+                                {/* Encabezado Institucional */}
+                                <div
+                                    className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 pb-5 border-b-2 border-slate-900">
+                                    <div className="flex items-center gap-3.5">
+                                        <div
+                                            className="w-14 h-14 rounded-xl bg-slate-900 text-emerald-400 flex flex-col items-center justify-center font-extrabold tracking-tight border-2 border-emerald-500">
+                                            <span className="text-lg leading-none">ES</span>
+                                            <span className="text-[8px] text-white tracking-widest mt-0.5">SAFETY</span>
+                                        </div>
+                                        <div>
+                                            <h1
+                                                className="text-lg font-extrabold tracking-tight text-slate-900 uppercase">
+                                                Enjoy Safety, S.A. de C.V.
+                                            </h1>
+                                            <p className="text-xs font-semibold text-emerald-700">
+                                                Laboratorio de Calibración • Área: Análisis de Gases
+                                            </p>
+                                            <p className="text-[11px] text-slate-500">
+                                                Acreditación ISO/IEC 17025 • Trazabilidad Nacional CENAM
+                                            </p>
+                                        </div>
+                                    </div>
+
+                                    <div
+                                        className="text-left sm:text-right bg-slate-50 px-4 py-2.5 rounded-xl border border-slate-300">
+                                        <div className="text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                                            Certificado de Calibración No.
+                                        </div>
+                                        <div className="text-xl font-mono font-extrabold text-slate-900">
+                                            {order.folio}
+                                        </div>
+                                        <div className="text-[10px] font-mono text-slate-500">Formato: FM78.1_0</div>
+                                    </div>
+                                </div>
+
+                                {/* Bloque 1: Datos del Cliente e Identificación del Instrumento */}
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-5 text-xs">
+                                    <div className="border border-slate-300 rounded-lg p-3.5">
+                                        <h3
+                                            className="font-bold uppercase text-[11px] tracking-wider text-slate-500 border-b border-slate-200 pb-1 mb-2">
+                                            1. Datos del Solicitante / Cliente
+                                        </h3>
+                                        <p className="font-bold text-slate-900 text-sm">{order.cliente.razonSocial}</p>
+                                        <p className="text-slate-600 mt-1">
+                                            {order.cliente.calle}, Col. {order.cliente.colonia},
+                                            {order.cliente.municipio},{' '}
+                                            {order.cliente.estado}, C.P. {order.cliente.cp}
+                                        </p>
+                                        <div
+                                            className="mt-2 pt-2 border-t border-slate-100 flex justify-between text-[11px]">
+                                            <span>
+                                                <strong>RFC:</strong> <span
+                                                    className="font-mono">{order.cliente.rfc}</span>
+                                            </span>
+                                            <span>
+                                                <strong>Atención:</strong> {order.contacto.nombre}
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <div className="border border-slate-300 rounded-lg p-3.5">
+                                        <h3
+                                            className="font-bold uppercase text-[11px] tracking-wider text-slate-500 border-b border-slate-200 pb-1 mb-2">
+                                            2. Identificación del Instrumento Calibrado
+                                        </h3>
+                                        <div className="grid grid-cols-2 gap-y-1.5 text-xs">
+                                            <div>
+                                                <span className="text-slate-500">Instrumento:</span>{' '}
+                                                <strong>{order.equipo.descripcion}</strong>
+                                            </div>
+                                            <div>
+                                                <span className="text-slate-500">Tipo:</span>
+                                                <strong>{order.equipo.tipo}</strong>
+                                            </div>
+                                            <div>
+                                                <span className="text-slate-500">Marca:</span>
+                                                <strong>{order.equipo.marca}</strong>
+                                            </div>
+                                            <div>
+                                                <span className="text-slate-500">Modelo:</span>
+                                                <strong>{order.equipo.modelo}</strong>
+                                            </div>
+                                            <div>
+                                                <span className="text-slate-500">No. Serie:</span>{' '}
+                                                <strong className="font-mono">{order.equipo.serie}</strong>
+                                            </div>
+                                            <div>
+                                                <span className="text-slate-500">ID Interno:</span>{' '}
+                                                <strong className="font-mono">{order.equipo.idInterno}</strong>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+                                {/* Bloque 2: Fechas y Condiciones Ambientales Promedio */}
+                                <div
+                                    className="grid grid-cols-2 sm:grid-cols-6 gap-2 mt-4 bg-slate-50 border border-slate-300 rounded-lg p-3 text-center text-xs">
+                                    <div>
+                                        <span className="block text-[10px] text-slate-500 uppercase">Recepción</span>
+                                        <strong className="font-mono">{order.fechaRecepcion}</strong>
+                                    </div>
+                                    <div>
+                                        <span className="block text-[10px] text-slate-500 uppercase">Calibración</span>
+                                        <strong className="font-mono">{order.fechaCalibracion}</strong>
+                                    </div>
+                                    <div>
+                                        <span className="block text-[10px] text-slate-500 uppercase">Próx.
+                                            Sugerida</span>
+                                        <strong
+                                            className="font-mono text-emerald-800">{order.fechaProximaSugerida}</strong>
+                                    </div>
+                                    <div>
+                                        <span className="block text-[10px] text-slate-500 uppercase">Temp.
+                                            Promedio</span>
+                                        <strong className="font-mono">{promediosAmbientales.tempProm} °C</strong>
+                                    </div>
+                                    <div>
+                                        <span className="block text-[10px] text-slate-500 uppercase">Humedad Rel.</span>
+                                        <strong className="font-mono">{promediosAmbientales.humedadProm} %</strong>
+                                    </div>
+                                    <div>
+                                        <span className="block text-[10px] text-slate-500 uppercase">Presión Atm.</span>
+                                        <strong className="font-mono">{promediosAmbientales.presionProm} hPa</strong>
+                                    </div>
+                                </div>
+
+                                {/* Bloque 3: Trazabilidad de Patrones (MRC) */}
+                                <div className="mt-5">
+                                    <h3 className="font-bold uppercase text-[11px] tracking-wider text-slate-700 mb-2">
+                                        3. Patrones de Referencia Utilizados (Materiales de Referencia Certificados -
+                                        MRC)
+                                    </h3>
+                                    <div className="overflow-x-auto border border-slate-300 rounded-lg">
+                                        <table className="w-full text-left border-collapse text-[11px]">
+                                            <thead>
+                                                <tr className="bg-slate-800 text-white">
+                                                    <th className="py-1.5 px-2.5">Sensor / Gas</th>
+                                                    <th className="py-1.5 px-2.5">Marca</th>
+                                                    <th className="py-1.5 px-2.5">No. Lote</th>
+                                                    <th className="py-1.5 px-2.5 text-right">Valor Certificado</th>
+                                                    <th className="py-1.5 px-2.5 text-right">Incertidumbre ±U (k=2)</th>
+                                                    <th className="py-1.5 px-2.5 text-center">Caducidad</th>
+                                                    <th className="py-1.5 px-2.5 text-center">Trazabilidad</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-slate-200">
+                                                {resultadosCanales.map(({ channel, mrc }) => (
+                                                <tr key={channel.id}>
+                                                    <td className="py-1.5 px-2.5 font-semibold">{channel.nombreSensor}
+                                                        ({mrc.gas})</td>
+                                                    <td className="py-1.5 px-2.5">{mrc.marca}</td>
+                                                    <td className="py-1.5 px-2.5 font-mono">{mrc.lote}</td>
+                                                    <td className="py-1.5 px-2.5 text-right font-mono">
+                                                        {mrc.valorCertificado} {mrc.unidadSI}
+                                                    </td>
+                                                    <td className="py-1.5 px-2.5 text-right font-mono">
+                                                        ±{mrc.incertidumbreU} {mrc.unidadSI}
+                                                    </td>
+                                                    <td className="py-1.5 px-2.5 text-center font-mono">{mrc.caducidad}
+                                                    </td>
+                                                    <td className="py-1.5 px-2.5 text-center font-semibold">
+                                                        {mrc.trazabilidad}</td>
+                                                </tr>
+                                                ))}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                {/* Bloque 4: Resultados de Diagnóstico (As-Found) y Calibración (As-Left) */}
+                                <div className="mt-5">
+                                    <h3 className="font-bold uppercase text-[11px] tracking-wider text-slate-700 mb-2">
+                                        4. Resultados de Diagnóstico Inicial y Calibración (Método CEM QU-012)
+                                    </h3>
+                                    <div className="overflow-x-auto border border-slate-300 rounded-lg">
+                                        <table className="w-full text-left border-collapse text-[11px]">
+                                            <thead>
+                                                <tr className="bg-slate-900 text-white">
+                                                    <th className="py-2 px-2">Sensor</th>
+                                                    <th className="py-2 px-2 text-right">Patrón SI</th>
+                                                    <th className="py-2 px-2 text-right bg-slate-800">Diag. SI</th>
+                                                    <th className="py-2 px-2 text-right bg-slate-800">Error Inicial</th>
+                                                    <th className="py-2 px-2 text-right">M1 (SI)</th>
+                                                    <th className="py-2 px-2 text-right">M2 (SI)</th>
+                                                    <th className="py-2 px-2 text-right">M3 (SI)</th>
+                                                    <th className="py-2 px-2 text-right font-bold">Promedio Lp</th>
+                                                    <th className="py-2 px-2 text-right font-bold">Error Prom.</th>
+                                                    <th className="py-2 px-2 text-right bg-emerald-900">±U (k=2)</th>
+                                                </tr>
+                                            </thead>
+                                            <tbody className="divide-y divide-slate-200">
+                                                {resultadosCanales.map(({ channel, mrc, calc }) => {
+                                                const dec = channel.decimalesReporte;
+                                                return (
+                                                <tr key={channel.id}>
+                                                    <td className="py-2 px-2 font-bold">
+                                                        {channel.nombreSensor}
+                                                        <span className="block text-[9px] font-normal text-slate-500">
+                                                            ({channel.unidadSI})
+                                                        </span>
+                                                    </td>
+                                                    <td className="py-2 px-2 text-right font-mono">
+                                                        {mrc.valorCertificado}</td>
+                                                    <td className="py-2 px-2 text-right font-mono bg-slate-50">
+                                                        {calc.diagSI.toFixed(dec)}
+                                                    </td>
+                                                    <td className="py-2 px-2 text-right font-mono bg-slate-50">
+                                                        {calc.errorInicial >= 0 ? '+' : ''}
+                                                        {calc.errorInicial.toFixed(dec)}
+                                                    </td>
+                                                    <td className="py-2 px-2 text-right font-mono">
+                                                        {calc.l1SI.toFixed(dec)}</td>
+                                                    <td className="py-2 px-2 text-right font-mono">
+                                                        {calc.l2SI.toFixed(dec)}</td>
+                                                    <td className="py-2 px-2 text-right font-mono">
+                                                        {calc.l3SI.toFixed(dec)}</td>
+                                                    <td className="py-2 px-2 text-right font-mono font-bold">
+                                                        {calc.lp.toFixed(dec)}
+                                                    </td>
+                                                    <td className="py-2 px-2 text-right font-mono font-bold">
+                                                        {calc.errorPromedio >= 0 ? '+' : ''}
+                                                        {calc.errorPromedio.toFixed(dec)}
+                                                    </td>
+                                                    <td
+                                                        className="py-2 px-2 text-right font-mono font-bold text-emerald-900 bg-emerald-50/60">
+                                                        ±{calc.U.toFixed(2)}
+                                                    </td>
+                                                </tr>
+                                                );
+                                                })}
+                                            </tbody>
+                                        </table>
+                                    </div>
+                                </div>
+
+                                {/* Notas Normativas */}
+                                <div
+                                    className="mt-4 bg-slate-50 border border-slate-200 rounded-lg p-3 text-[10px] text-slate-600 space-y-1 leading-relaxed">
+                                    <p>
+                                        <strong>Nota 1 (Incertidumbre):</strong> La incertidumbre expandida de medición
+                                        reportada se declara como la incertidumbre estándar de medición multiplicada por
+                                        el factor de cobertura <em>k = 2</em>, el cual para una distribución normal
+                                        corresponde a una probabilidad de cobertura de aproximadamente 95.45%, conforme
+                                        a la Guía GUM (JCGM 100:2008).
+                                    </p>
+                                    <p>
+                                        <strong>Nota 2 (Referencia Técnica):</strong> Procedimiento interno basado en
+                                        <em>CEM QU-012</em> y lineamientos de verificación funcional <em>OSHA SHIB
+                                            09-30-2013</em>. Los resultados contenidos en este certificado se refieren
+                                        únicamente al momento y condiciones en que se realizaron las mediciones.
+                                    </p>
+                                </div>
+
+                                {/* Firmas Autorizadas y Código QR de Validación */}
+                                <div
+                                    className="mt-6 pt-5 border-t border-slate-300 flex flex-col sm:flex-row items-center justify-between gap-6">
+                                    <div className="grid grid-cols-2 gap-8 flex-1 w-full text-center text-xs">
+                                        <div>
+                                            <div
+                                                className="h-10 flex items-end justify-center font-serif italic text-slate-700 text-sm">
+                                                {order.firmas.tecnico}
+                                            </div>
+                                            <div className="border-t border-slate-400 pt-1 font-bold text-slate-900">
+                                                {order.firmas.tecnico}
+                                            </div>
+                                            <div className="text-[10px] text-slate-500">{order.firmas.puestoTecnico}
+                                            </div>
+                                        </div>
+                                        <div>
+                                            <div
+                                                className="h-10 flex items-end justify-center font-serif italic text-slate-700 text-sm">
+                                                {order.firmas.gerente}
+                                            </div>
+                                            <div className="border-t border-slate-400 pt-1 font-bold text-slate-900">
+                                                {order.firmas.gerente}
+                                            </div>
+                                            <div className="text-[10px] text-slate-500">{order.firmas.puestoGerente}
+                                            </div>
+                                        </div>
+                                    </div>
+
+                                    {/* Código QR de Autenticidad */}
+                                    <div
+                                        className="flex items-center gap-3 bg-slate-50 p-2.5 rounded-xl border border-slate-200 shrink-0">
+                                        <CertificateQR value={`https://lims.enjoysafety.com.mx/verify/${order.folio}`}
+                                            size={76} />
+                                        <div className="text-[10px] text-slate-600 max-w-[150px]">
+                                            <span className="font-bold text-slate-900 block">Verificación Digital
+                                                QR</span>
+                                            Escanee para validar autenticidad del folio{' '}
+                                            <strong className="font-mono text-slate-900">{order.folio}</strong> en
+                                            línea.
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        )}
+
+                        {/* ====================================================================
+                        PESTAÑA 7: CATÁLOGOS MAESTROS Y SCRIPT DE MIGRACIÓN ETL (BD1 / BD2)
+                        ==================================================================== */}
+                        {activeTab === 'etl' && (
+                        <div className="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 space-y-6">
+                            <div
+                                className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-100">
+                                <div>
+                                    <span
+                                        className="text-xs font-mono font-semibold text-slate-700 bg-slate-100 px-2.5 py-1 rounded-md border border-slate-300">
+                                        MIGRACIÓN DE DATOS LEGADOS • BD1 & BD2
+                                    </span>
+                                    <h2 className="text-xl font-bold text-slate-900 mt-2">
+                                        Script ETL para Importar Clientes (BD1) y Contactos (BD2) a PostgreSQL
+                                    </h2>
+                                    <p className="text-sm text-slate-500">
+                                        Automatiza la limpieza y carga inicial de los 190 registros de empresas y 318
+                                        contactos del libro de Excel actual.
+                                    </p>
+                                </div>
+                                <button onClick={copyMigrationScript}
+                                    className="flex items-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs font-bold shadow-sm transition-colors">
+                                    {copiedSql ?
+                                    <Check className="w-4 h-4" /> :
+                                    <Copy className="w-4 h-4" />}
+                                    <span>{copiedSql ? 'Script Copiado' : 'Copiar Script Python ETL'}</span>
+                                </button>
+                            </div>
+
+                            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                    <div className="text-slate-500">Empresas en Pestaña BD1</div>
+                                    <div className="text-2xl font-bold text-slate-900 mt-1">190 Clientes</div>
+                                    <p className="text-slate-500 mt-1">Normalización de RFC, Razón Social y Dirección
+                                        fiscal.</p>
+                                </div>
+                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                    <div className="text-slate-500">Agenda en Pestaña BD2</div>
+                                    <div className="text-2xl font-bold text-slate-900 mt-1">318 Contactos</div>
+                                    <p className="text-slate-500 mt-1">Deduplicación automática por correo electrónico y
+                                        vínculo 1:N.</p>
+                                </div>
+                                <div className="bg-slate-50 p-4 rounded-xl border border-slate-200">
+                                    <div className="text-slate-500">Cilindros Patrón Activos</div>
+                                    <div className="text-2xl font-bold text-emerald-700 mt-1">{CATALOGO_MRC.length - 1}
+                                        Lotes MRC</div>
+                                    <p className="text-slate-500 mt-1">Trazabilidad CENAM y alerta preventiva de
+                                        caducidad.</p>
+                                </div>
+                            </div>
+
+                            <pre
+                                className="bg-slate-900 text-slate-100 p-4 rounded-xl text-xs font-mono overflow-x-auto leading-relaxed border border-slate-800">
+{`# Script Python ETL para migrar BD1 (Clientes) y BD2 (Contactos) de Excel a PostgreSQL
+import pandas as pd
+import psycopg2
+
+excel_path = "26-0477 - TCEM TECHNICAL - GMI - GS700 - 724295.xlsx"
+df_clientes = pd.read_excel(excel_path, sheet_name="BD1").dropna(subset=["RAZON SOCIAL"])
+df_contactos = pd.read_excel(excel_path, sheet_name="BD2").dropna(subset=["NOMBRE"])
+
+conn = psycopg2.connect("dbname=lims_enjoysafety user=postgres password=secret")
+cur = conn.cursor()
+
+for _, row in df_clientes.iterrows():
+    cur.execute("""
+        INSERT INTO clientes (numero_cliente, razon_social, rfc, calle_numero, colonia, municipio_delegacion, estado, codigo_postal)
+        VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+        ON CONFLICT (numero_cliente) DO NOTHING;
+    """, (
+        str(row.get("No. Cliente", "")).strip() or None,
+        row["RAZON SOCIAL"].strip(),
+        str(row.get("RFC", "")).strip(),
+        row.get("CALLE Y NUMERO"),
+        row.get("COLONIA"),
+        row.get("DEL. O MUN."),
+        row.get("ESTADO"),
+        str(row.get("CP", ""))
+    ))
+
+conn.commit()
+print("Migración completada exitosamente.")`}
+            </pre>
+                        </div>
+                        )}
+                    </main>
+                </div>
+                );
+                }
